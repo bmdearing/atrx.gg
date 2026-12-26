@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>atrx.gg — work in progress</title>
-<meta name="description" content="atrx.gg is under construction.">
+<title>atrx.gg — games and servers</title>
+<meta name="description" content="Home of Project Aether, a first-person action RPG, and the atrx.gg Minecraft server.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -16,21 +16,18 @@
     --text:#e9e5f2;
     --muted:#8a83a3;
     --accent:#f2a65a;
+    --live:#7dd3a0;
+    --down:#c86a72;
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
-
-  html,body{height:100%}
 
   body{
     background:var(--bg);
     color:var(--text);
     font-family:"JetBrains Mono",ui-monospace,monospace;
-    display:flex;
-    flex-direction:column;
-    justify-content:space-between;
+    min-height:100vh;
     padding:clamp(1.5rem,5vw,4rem);
-    overflow:hidden;
   }
 
   /* faint scanline wash, keeps the void from reading as flat black */
@@ -54,22 +51,42 @@
   }
   .mark b{color:var(--accent);font-weight:500}
 
-  .stage{
-    display:flex;
-    flex-direction:column;
-    gap:1.75rem;
-    max-width:52rem;
-  }
+  .wrap{max-width:54rem;margin:0 auto}
 
   h1{
     font-family:"Bricolage Grotesque",system-ui,sans-serif;
     font-weight:800;
-    font-size:clamp(2.6rem,11vw,7.5rem);
-    line-height:.92;
+    font-size:clamp(2.4rem,8vw,5rem);
+    line-height:.95;
     letter-spacing:-.03em;
     text-wrap:balance;
+    margin:clamp(2rem,6vh,4rem) 0;
   }
   h1 .dim{color:var(--muted)}
+
+  .card{
+    display:block;
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    text-decoration:none;
+    transition:border-color .2s;
+  }
+  .card:hover{border-color:var(--accent)}
+  .card + .card{margin-top:1rem}
+  .card img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+  .body{padding:clamp(1.2rem,3vw,1.75rem)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap}
+  h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1}
+  .server h2{font-size:1.5rem}
+  .card p{margin-top:.75rem;font-size:.88rem;line-height:1.7;color:var(--muted)}
+  .tag{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .state{color:var(--muted)}
+  .state::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.6rem;border-radius:50%;background:currentColor}
+  .state[data-state="up"]{color:var(--live)}
+  .state[data-state="down"]{color:var(--down)}
+
+  .loading{margin:clamp(2.5rem,7vh,4rem) 0 2rem}
 
   .meter{
     display:flex;
@@ -104,8 +121,8 @@
     font-size:.85rem;
     line-height:1.6;
     color:var(--muted);
-    border-top:1px solid var(--line);
-    padding-top:1rem;
+    margin-top:1rem;
+    min-height:3.2em;
     display:flex;
     gap:.75rem;
     align-items:baseline;
@@ -120,6 +137,8 @@
   #tipText{transition:opacity .4s ease}
 
   footer{
+    border-top:1px solid var(--line);
+    padding-top:1.5rem;
     font-size:.75rem;
     color:var(--muted);
     display:flex;
@@ -132,20 +151,37 @@
   :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
   @media (prefers-reduced-motion:reduce){
-    .fill{transition:none}
-    #tipText{transition:none}
+    .fill,#tipText,.card{transition:none}
   }
 </style>
 </head>
 <body>
 
+<div class="wrap">
+
   <header class="mark">atrx<b>.gg</b></header>
 
-  <main class="stage">
-    <h1>Work in<br>progress<span class="dim">.</span></h1>
+  <main>
+    <h1>Games and servers by atrx<span class="dim">.</span></h1>
 
+    <a class="card" href="aether/">
+      <img src="aether/gallery/hub.webp" alt="The Memory Nexus, Project Aether's hub" width="1600" height="900">
+      <div class="body">
+        <div class="row"><h2>Project Aether</h2><span class="tag">In development</span></div>
+        <p>A first-person action RPG with endgame-first loot and build-crafting. Windows, Linux and macOS.</p>
+      </div>
+    </a>
+
+    <a class="card server" href="mc/">
+      <div class="body">
+        <div class="row"><h2>Minecraft server</h2><span class="tag state" id="mc">Checking</span></div>
+        <p>All the Mods 10 at mc.atrx.gg</p>
+      </div>
+    </a>
+
+    <div class="loading">
     <div class="meter">
-      <div class="track" role="progressbar" aria-label="Site construction, indefinitely stalled" aria-valuetext="Not finished">
+      <div class="track" role="progressbar" aria-label="Decorative loading bar, indefinitely stalled" aria-valuetext="Not finished">
         <div class="fill" id="fill"></div>
       </div>
       <span class="pct" id="pct" aria-hidden="true">0%</span>
@@ -153,24 +189,43 @@
 
     <p class="tip">
       <span class="label">Tip</span>
-      <span id="tipText">Nothing here yet. Check back later.</span>
+      <span id="tipText">This bar is decorative. It will not finish.</span>
     </p>
+    </div>
   </main>
 
   <footer>
-    <span>Something is being built.</span>
+    <a href="https://discord.gg/8uvrTAZcrS">Discord</a>
+    <a href="https://github.com/bmdearing">GitHub</a>
     <span id="year"></span>
   </footer>
 
+</div>
+
 <script>
+(async function(){
+  var el = document.getElementById("mc");
+  try {
+    var res = await fetch("https://api.mcstatus.io/v2/status/java/mc.atrx.gg");
+    if (!res.ok) throw new Error(res.status);
+    var data = await res.json();
+    el.dataset.state = data.online ? "up" : "down";
+    el.textContent = data.online ? "Online, " + (data.players?.online ?? 0) + " playing" : "Offline";
+  } catch {
+    el.textContent = "Status unavailable";
+  }
+})();
+
 (function(){
   var tips = [
-    "Nothing here yet. Check back later.",
     "This bar is decorative. It will not finish.",
     "The domain works. That was step one.",
     "Bookmark it if you're feeling optimistic.",
     "Diamonds are most common at Y = -59.",
-    "gg is short for good game. This is not a game.",
+    "gg is short for good game. We're working on it.",
+    "Tap Shift to dash. Hold it to sprint.",
+    "Cracked walls are rarely just cracked walls.",
+    "Hold left mouse for a heavy attack.",
     "Estimated completion: eventually."
   ];
 
