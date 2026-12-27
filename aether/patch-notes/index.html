@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Aether — patch notes</title>
+<meta name="description" content="What's new in each version of Project Aether.">
+<meta property="og:title" content="Project Aether patch notes">
+<meta property="og:description" content="What's new in each version of Project Aether.">
+<meta property="og:image" content="https://atrx.gg/aether/gallery/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#16141f;
+    --surface:#221e30;
+    --line:#332c47;
+    --text:#e9e5f2;
+    --muted:#a39cba;
+    --accent:#f2a65a;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"JetBrains Mono",ui-monospace,monospace;
+    min-height:100vh;
+    padding:clamp(1.5rem,5vw,4rem);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);
+  }
+
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  .wrap{max-width:54rem;margin:0 auto}
+  header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+  .mark{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+  .mark b{color:var(--accent);font-weight:500}
+  header a:last-child{font-size:.8rem}
+
+  h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;line-height:1.05}
+  h1{font-size:clamp(2.4rem,8vw,5rem);letter-spacing:-.03em;margin-top:clamp(2rem,6vh,4rem)}
+
+  article{margin-top:clamp(2rem,6vh,3.5rem);border-top:1px solid var(--line);padding-top:1.5rem;scroll-margin-top:1rem}
+  h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+  h2 a{color:inherit;text-decoration:none}
+  h2 a:hover{color:var(--accent)}
+  time{display:block;margin-top:.5rem;font-size:.8rem;color:var(--muted)}
+  h3{font-size:1.5rem;margin-top:2.5rem}
+  h4{font-size:.95rem;font-weight:700;margin-top:1.5rem;color:var(--accent)}
+  p,li{font-size:.9rem;line-height:1.75;color:var(--muted);max-width:44rem}
+  article>p{margin-top:1rem}
+  ul{margin-top:.75rem;padding-left:1.2rem}
+  li+li{margin-top:.5rem}
+  li::marker{color:var(--accent)}
+  strong{color:var(--text);font-weight:500}
+
+  .warn{margin-top:1.5rem;padding:1.1rem 1.25rem;background:var(--surface);border:1px solid var(--accent)}
+  .warn p+p{margin-top:.6rem}
+  code{color:var(--text);font:inherit;overflow-wrap:anywhere}
+
+  footer{margin-top:4rem;font-size:.72rem;color:var(--muted)}
+  footer a{color:var(--muted)}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="mark" href="https://atrx.gg">atrx<b>.gg</b></a>
+    <a href="../">Download Project Aether</a>
+  </header>
+
+  <main>
+    <h1>Patch notes</h1>
+
+    <article id="v0.20.0">
+      <h2><a href="#v0.20.0">v0.20.0</a></h2>
+      <time datetime="2026-12-24">December 24, 2026</time>
+      <p>The biggest update so far. The Campaign now takes place in a huge open world with towns, a railway and dragons. Crafting is rebuilt around materials, and melee has new attack chains and guards.</p>
+
+      <div class="warn">
+        <p><strong>Saves from v0.10.0 and earlier don't work in this version.</strong> Items and crafting changed completely, so old characters and stashes can't be loaded.</p>
+        <p>The title screen offers to delete them. Choose <strong>Not now</strong> to keep the files.</p>
+      </div>
+
+      <h3>New</h3>
+
+      <h4>An open world</h4>
+      <ul>
+        <li><strong>Trevinstir:</strong> Campaign characters start in this city, with its fountain courtyard, seven streets and docks. Seven smaller towns each have their own regional style.</li>
+        <li><strong>The aqueduct railway:</strong> three lines and 22 stations on tall viaducts. Buy a ticket and ride.</li>
+        <li><strong>World Map:</strong> each region has a fixed Area Level. The map shows the levels, names the region that suits you, and travels to any land you click.</li>
+        <li><strong>Dragons:</strong> aim for the heart, and choke off their breath.</li>
+        <li><strong>Things to find:</strong> Aether Rifts, crypts hidden under unmarked ruins, seven secret constellations with star shrines, and rare falling stars that bring the Starborn.</li>
+        <li><strong>Life in the wilds:</strong> creature ranges, wandering packs, quest areas and harmless animals.</li>
+        <li><strong>Rest:</strong> press U in a quiet spot to wait, or sleep in a bed to recover, gain Rested and restock the Gear Shop.</li>
+      </ul>
+
+      <h4>Crafting</h4>
+      <ul>
+        <li><strong>Materials:</strong> craft gear from metals, woods, leathers, fabrics, gems and more. They set an item's rarity, from Basic to Divine.</li>
+        <li><strong>Recipes</strong> teach new styles: six armour families with four pieces each, six shields and eight greatswords.</li>
+        <li><strong>Named pairings:</strong> two particular materials in one item add an extra effect. Material cards hint at the partner.</li>
+        <li><strong>Gun building:</strong> choose the parts and gunmaker at the Engineering Bench.</li>
+        <li>Monsters craft and drop the gear they use.</li>
+      </ul>
+
+      <h4>Combat</h4>
+      <ul>
+        <li><strong>Attack chains:</strong> tap attack for a weapon's light chain, or hold for its heavy chain. Right-click holds a guard or a readied parry with attacks of its own.</li>
+        <li>Mauls, a Grenade Launcher, undead allies and new corpse spells.</li>
+      </ul>
+
+      <h4>Figments</h4>
+      <ul>
+        <li>14 new map styles and more varied map shapes.</li>
+      </ul>
+
+      <h4>Characters and options</h4>
+      <ul>
+        <li>The character you create is now your body in the game, and shows the armour you wear.</li>
+        <li>Bags, a materials pouch, Material Storage and five save slots instead of three.</li>
+        <li>Graphics presets, volume sliders, hold or toggle controls, and aim sensitivity.</li>
+      </ul>
+
+      <h3>Changed</h3>
+      <ul>
+        <li><strong>Ripostes:</strong> a parry makes the enemy reel for 1.5 seconds. Tap attack up close to riposte. Bosses need their Composure broken first.</li>
+        <li><strong>Backstabs</strong> take their own tap, close behind an ordinary enemy.</li>
+        <li><strong>Damage:</strong> every "increased" damage bonus now adds together, so stacked damage is lower than before.</li>
+        <li><strong>Accuracy</strong> now counters enemy Evasion.</li>
+        <li><strong>Loot:</strong> Item Quantity comes only from Figment modifiers. Gear gives Item Rarity instead.</li>
+        <li><strong>Uniques and Mythics:</strong> all except the Band of Wishes are retired while they're redesigned.</li>
+        <li><strong>Crafting Orbs</strong> are gone, replaced by materials.</li>
+        <li><strong>Prices</strong> are in Copper, Silver and Gold, and are much lower.</li>
+        <li><strong>The Reality Engine</strong> starts broken in the Campaign. Its missing part falls in the Memory Nexus at level 20. Fragmented Reality still opens straight into Figments.</li>
+        <li><strong>Figment maps:</strong> City, Desert, Coast, Snow, Forest, Wetland, Wilds, Dungeon and Deep maps are rebuilt. Pale maps are switched off for now.</li>
+        <li><strong>Look:</strong> every screen has a new dieselpunk design, with a rebuilt Memory Nexus, a new title screen, new weapon models and a new Aurelia.</li>
+      </ul>
+
+      <h3>Fixed</h3>
+      <ul>
+        <li>Aurelia's Staff Sweep can now be dodged.</li>
+        <li>Closing the window now saves your game.</li>
+        <li>Continue wakes you where you logged off.</li>
+      </ul>
+
+      <h3>Known issues</h3>
+      <ul>
+        <li>The open world takes a while to load, and Trevinstir is the heaviest place in the game. If it runs slowly, try a lower preset in the Graphics tab.</li>
+        <li>One named pairing, Nightfall, can't be made yet.</li>
+        <li>Many models, sounds and numbers are still placeholders.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <a href="https://discord.gg/8uvrTAZcrS">Discord: feedback and bug reports</a>
+    <a href="https://atrx.gg">Back to atrx.gg</a>
+  </footer>
+
+</div>
+</body>
+</html>
