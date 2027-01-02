@@ -6,24 +6,23 @@
 <title>atrx.gg — page not found</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/nexus/world.css">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#16141f;color:#e9e5f2;font-family:"JetBrains Mono",ui-monospace,monospace;min-height:100vh;padding:clamp(1.5rem,5vw,4rem)}
-  main{max-width:54rem;margin:0 auto}
-  .mark{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:#8a83a3;text-decoration:none}
-  .mark b{color:#f2a65a;font-weight:500}
-  h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(2.4rem,8vw,5rem);line-height:.95;letter-spacing:-.03em;margin:clamp(2rem,6vh,4rem) 0 1.5rem}
-  p{color:#8a83a3;font-size:.95rem;line-height:1.7}
-  p a{color:#f2a65a}
-  :focus-visible{outline:2px solid #f2a65a;outline-offset:3px}
+  main{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:7rem var(--gutter) clamp(2rem,9vh,6rem);background:linear-gradient(to top,var(--navy) 8%,rgba(11,10,38,.35)),url(/aether/gallery/hub.webp) 50%/cover}
+  h1{font-size:clamp(3rem,10vw,7.5rem);line-height:.85}
+  p{margin:1.2rem 0 1.6rem;font-size:1.35rem;font-weight:600;color:#fff}
+  .meter{display:flex;align-items:center;gap:.9rem;max-width:40rem;font-weight:700;color:var(--sign)}
+  .track{flex:1;height:12px;border:2px solid var(--gold);background:var(--panel)}
+  .fill{height:100%;width:87%;background:var(--crystal)}
 </style>
 </head>
 <body>
+<header class="bar"><a class="home" href="/"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="none" transform="rotate(-50)"><circle r="14" pathLength="360" stroke="#4649b0" stroke-width="6" stroke-dasharray="280 80"/><circle r="17.5" pathLength="360" stroke="#e0a848" stroke-width="1.6" stroke-dasharray="280 80"/><circle r="10.5" pathLength="360" stroke="#e0a848" stroke-width="1.6" stroke-dasharray="280 80"/></g><path d="M0-19 3-15 0-10-3-15Z" fill="#8fdcff"/></svg>atrx.gg</a></header>
 <main>
-  <a class="mark" href="/">atrx<b>.gg</b></a>
-  <h1>Page not found.</h1>
-  <p>Try <a href="/aether/">Project Aether</a>, the <a href="/mc/">Minecraft server</a> or the <a href="/">home page</a>.</p>
+  <h1>This portal leads nowhere</h1>
+  <p>Page not found. Try <a href="/aether/">Project Aether</a>, the <a href="/mc/">Minecraft server</a> or the <a href="/">Nexus</a>.</p>
+  <div class="meter" aria-hidden="true"><div class="track"><div class="fill"></div></div>87%</div>
 </main>
 </body>
 </html>

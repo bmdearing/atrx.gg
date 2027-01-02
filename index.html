@@ -5,270 +5,524 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>atrx.gg — games and servers</title>
 <meta name="description" content="Home of Project Aether, a first-person action RPG, and the atrx.gg Minecraft server.">
+<meta name="theme-color" content="#0b0a26">
+<link rel="preload" as="image" href="aether/gallery/hub.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#16141f;
-    --surface:#221e30;
-    --line:#332c47;
-    --text:#e9e5f2;
-    --muted:#8a83a3;
-    --accent:#f2a65a;
-    --live:#7dd3a0;
-    --down:#c86a72;
+    --navy:#0b0a26;
+    --panel:#0e0f38;
+    --gold:#b9832f;
+    --gold-hi:#f0c566;
+    --sign:#fbf0b6;      /* lettering on the Nexus signs */
+    --text:#dcdcf5;
+    --crystal:#5cc8ff;
+    --sculk:#2fe0e0;
+
+    /* The scene is laid out in pixels of the 1600x900 screenshot.
+       --u is the on-screen size of one of those pixels. */
+    --h:max(100svh,540px);
+    --u:calc(1.04*max(100vw/1600,var(--h)/900));
+    --gate:min(var(--u)*400,36vw);
+    --spread:min(var(--u)*470,50vw - var(--gate)/2 - 2vw);
+    --ground:610;        /* y where the portals meet the floor */
+    --cam:0;             /* sideways camera shift, set by the script */
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
-
+  html{color-scheme:dark;background:var(--navy)}
   body{
-    background:var(--bg);
     color:var(--text);
-    font-family:"JetBrains Mono",ui-monospace,monospace;
-    min-height:100vh;
-    padding:clamp(1.5rem,5vw,4rem);
+    font-family:"Rajdhani",system-ui,sans-serif;
+    font-weight:500;
+    font-size:1.0625rem;
+    line-height:1.3;
+    overflow-x:hidden;
   }
 
-  /* faint scanline wash, keeps the void from reading as flat black */
-  body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    background:repeating-linear-gradient(
-      to bottom,
-      rgba(255,255,255,.018) 0 1px,
-      transparent 1px 3px
-    );
+  .stage{position:relative;height:var(--h);overflow:hidden;isolation:isolate}
+  .scene{position:absolute;inset:0;z-index:-1;transition:transform .9s cubic-bezier(.6,0,.9,.5)}
+  .backdrop{
+    position:absolute;left:50%;top:50%;
+    width:calc(var(--u)*1600);height:calc(var(--u)*900);max-width:none;
+    transform:translate(-50%,-50%);
+  }
+  #gl{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+  #gl.ready{opacity:1}
+  .scene::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to bottom,rgba(11,10,38,.82),transparent 26%),
+      linear-gradient(to top,rgba(11,10,38,.92),transparent 34%);
   }
 
-  .mark{
-    font-size:.8rem;
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:var(--muted);
-  }
-  .mark b{color:var(--accent);font-weight:500}
-
-  .wrap{max-width:54rem;margin:0 auto}
-
+  /* ── Heading and footer ─────────────────────────────── */
+  .title{position:absolute;inset:clamp(.8rem,2.6vh,1.8rem) 1rem auto;text-align:center}
   h1{
-    font-family:"Bricolage Grotesque",system-ui,sans-serif;
-    font-weight:800;
-    font-size:clamp(2.4rem,8vw,5rem);
-    line-height:.95;
-    letter-spacing:-.03em;
-    text-wrap:balance;
-    margin:clamp(2rem,6vh,4rem) 0;
+    font-weight:700;color:var(--sign);
+    font-size:clamp(2.1rem,min(5vw,7.5vh),4rem);line-height:.95;letter-spacing:.01em;
+    text-shadow:0 2px 18px rgba(11,10,38,.8);
   }
-  h1 .dim{color:var(--muted)}
-
-  .card{
-    display:block;
-    background:var(--surface);
-    border:1px solid var(--line);
-    color:var(--text);
-    text-decoration:none;
-    transition:border-color .2s;
-  }
-  .card:hover{border-color:var(--accent)}
-  .card + .card{margin-top:1rem}
-  .card img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
-  .body{padding:clamp(1.2rem,3vw,1.75rem)}
-  .row{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap}
-  h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1}
-  .server h2{font-size:1.5rem}
-  .card p{margin-top:.75rem;font-size:.88rem;line-height:1.7;color:var(--muted)}
-  .tag{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-  .state{color:var(--muted)}
-  .state::before{content:"";display:inline-block;width:8px;height:8px;margin-right:.6rem;border-radius:50%;background:currentColor}
-  .state[data-state="up"]{color:var(--live)}
-  .state[data-state="down"]{color:var(--down)}
-
-  .loading{margin:clamp(2.5rem,7vh,4rem) 0 2rem}
-
-  .meter{
-    display:flex;
-    align-items:center;
-    gap:1rem;
-  }
-
-  .track{
-    flex:1;
-    height:6px;
-    background:var(--surface);
-    border:1px solid var(--line);
-    overflow:hidden;
-  }
-
-  .fill{
-    height:100%;
-    width:0%;
-    background:var(--accent);
-    transition:width .45s cubic-bezier(.2,.8,.3,1);
-  }
-
-  .pct{
-    font-size:.85rem;
-    color:var(--accent);
-    font-variant-numeric:tabular-nums;
-    min-width:3.5ch;
-    text-align:right;
-  }
-
-  .tip{
-    font-size:.85rem;
-    line-height:1.6;
-    color:var(--muted);
-    margin-top:1rem;
-    min-height:3.2em;
-    display:flex;
-    gap:.75rem;
-    align-items:baseline;
-  }
-  .tip .label{
-    color:var(--accent);
-    text-transform:uppercase;
-    letter-spacing:.14em;
-    font-size:.7rem;
-    flex-shrink:0;
-  }
-  #tipText{transition:opacity .4s ease}
+  .title p{font-weight:600;text-shadow:0 1px 8px var(--navy)}
 
   footer{
-    border-top:1px solid var(--line);
-    padding-top:1.5rem;
-    font-size:.75rem;
-    color:var(--muted);
-    display:flex;
-    justify-content:space-between;
-    gap:1rem;
-    flex-wrap:wrap;
+    position:absolute;inset:auto 0 0;padding:.5rem 1rem .7rem;
+    display:flex;justify-content:center;flex-wrap:wrap;gap:0 1.6rem;
   }
-  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
-  footer a:hover,footer a:focus-visible{color:var(--accent);border-color:var(--accent)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  footer a,footer button{
+    font:inherit;font-weight:600;color:var(--text);background:none;border:0;cursor:pointer;
+    padding:.5rem .2rem;text-decoration:none;
+  }
+  footer a:hover,footer button:hover{color:var(--sign);text-decoration:underline;text-underline-offset:.25em}
 
-  @media (prefers-reduced-motion:reduce){
-    .fill,#tipText,.card{transition:none}
+  /* ── Portals ────────────────────────────────────────── */
+  .gate{
+    position:absolute;
+    left:calc(50% + var(--side)*var(--spread));
+    top:calc(50% + var(--u)*(var(--ground) - 450) - var(--gate));
+    width:var(--gate);margin-left:calc(var(--gate)/-2);
+    color:inherit;text-decoration:none;
+    transform:translateX(calc(var(--u)*var(--cam)*-150));
   }
+  .gate.aether{--side:-1;--glow:var(--crystal)}
+  .gate.mc{--side:1;--glow:var(--sculk)}
+  :focus-visible{outline:3px solid var(--sign);outline-offset:4px}
+
+  .frame{position:relative;display:block;height:var(--gate)}
+  /* light thrown on the floor and into the air */
+  .frame::before{
+    content:"";position:absolute;inset:-42%;z-index:-1;
+    background:
+      radial-gradient(closest-side,var(--glow),transparent) 50% 50%/100% 100% no-repeat,
+      radial-gradient(closest-side,var(--glow),transparent) 50% 79%/100% 20% no-repeat;
+    opacity:.6;transition:opacity .4s;
+  }
+  .gate:hover .frame::before,.gate:focus-visible .frame::before{opacity:.95}
+
+  .world{position:absolute;overflow:hidden;background:var(--navy)}
+  .world img{
+    position:absolute;inset:-7%;width:114%;height:114%;object-fit:cover;
+    transform:translateX(calc(var(--u)*var(--cam)*90)) scale(var(--near,1));
+    transition:opacity 1.6s,scale .6s cubic-bezier(.2,.7,.2,1);
+  }
+  .gate:hover .world img,.gate:focus-visible .world img{scale:1.07}
+
+  .aether .world{inset:12%;border-radius:50%}
+  .aether .world img{opacity:0}
+  .aether .world img.on{opacity:1}
+  .aether .world::after{
+    content:"";position:absolute;inset:-1px;border-radius:50%;
+    background:conic-gradient(from 0deg,#5cc8ff00,#9fe2ff,#5cc8ff00 22%,#8b6bff 41%,#5cc8ff00 58%,#9fe2ff 76%,#5cc8ff00);
+    -webkit-mask:radial-gradient(closest-side,transparent 76%,#000 100%);
+            mask:radial-gradient(closest-side,transparent 76%,#000 100%);
+    animation:turn 9s linear infinite;
+  }
+  .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .shard{animation:bob 5s ease-in-out infinite alternate}
+  .shard:nth-of-type(2){animation-delay:-1.7s;animation-duration:6.2s}
+  .shard:nth-of-type(3){animation-delay:-3.1s;animation-duration:5.6s}
+  @keyframes turn{to{rotate:360deg}}
+  @keyframes bob{from{translate:0 2px}to{translate:0 -7px}}
+
+  /* Obsidian frame: 5 blocks wide, 6 tall, 16 pixels a block */
+  .mc .frame{width:83.333%;margin:0 auto}
+  .mc canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  .mc .world{inset:16.667% 20%;background:#050910}
+  .mc .world img{filter:brightness(.75) saturate(.25);object-position:28% 50%}
+  .mc #veins,.mc #swirl{opacity:0;transition:opacity 1.2s}
+  .mc #swirl{mix-blend-mode:screen}
+  .mc[data-state=up] .world img{filter:brightness(2.1) saturate(1.2)}
+  .mc[data-state=up] #swirl{opacity:.38}
+  .mc[data-state=up] #veins{opacity:1;animation:pulse 3.4s ease-in-out infinite alternate}
+  .mc:not([data-state=up]) .frame::before{opacity:0}
+  @keyframes pulse{from{opacity:.45}to{opacity:1}}
+
+  /* ── Signs at the foot of each portal ───────────────── */
+  .sign{
+    position:relative;display:block;text-align:center;
+    padding:.55rem .8rem .65rem;
+    background:linear-gradient(#15174d,var(--panel));
+    border:3px solid var(--gold);
+    box-shadow:inset 0 0 0 1px #05051a,0 14px 26px -8px #05041a;
+  }
+  .sign h2{font-weight:700;font-size:clamp(1.25rem,calc(var(--u)*34),2.1rem);line-height:1;color:var(--sign)}
+  .sign span{display:block}
+  .sign .state{font-weight:700;color:var(--gold-hi)}
+  .mc .sign{background:#0c0a16;border-color:#3a2d59}
+  .mc .sign h2{font-family:"Jersey 10","Rajdhani",sans-serif;font-weight:400;font-size:clamp(1.55rem,calc(var(--u)*43),2.6rem);line-height:.8;margin-bottom:.1rem;color:#e9f7f5}
+  .mc .state{color:#a9a3c4}
+  .mc[data-state=up] .state{color:var(--sculk)}
+  .gate:hover .sign{border-color:var(--gold-hi)}
+  .mc:hover .sign{border-color:#7a62b5}
+  .mc[data-state=up]:hover .sign{border-color:var(--sculk)}
+
+  /* ── Going through ──────────────────────────────────── */
+  .passage{position:fixed;inset:0;z-index:10;overflow:hidden;background:var(--navy);visibility:hidden}
+  .passage.open{visibility:visible}
+  .passage img{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:none}
+  .passage::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,10,38,.95),transparent 45%)}
+  .loading{position:absolute;z-index:1;inset:auto 0 0;max-width:40rem;margin:auto;padding:0 1.5rem clamp(1.5rem,7vh,4rem);font-weight:600}
+  .loading p{font-size:1.2rem;margin-bottom:.6rem;color:#fff}
+  .meter{display:flex;align-items:center;gap:.9rem;color:var(--sign);font-variant-numeric:tabular-nums}
+  .track{flex:1;height:10px;border:2px solid var(--gold);background:var(--panel)}
+  .fill{height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--crystal)}
+
+  /* ── Tall and narrow screens: portals side by side under the great ring ── */
+  @media (max-aspect-ratio:1/1){
+    :root{--gate:min(45vw,32svh);--spread:min(25vw - .15rem,15rem);--ground:655}
+    .sign{padding:.5rem .4rem .55rem;font-size:1rem;line-height:1.2}
+    .sign h2{font-size:clamp(1.2rem,5.6vw,2rem);margin-bottom:.15rem}
+  }
+  @media (max-aspect-ratio:1/1) and (max-height:620px){ :root{--ground:600} }
+
+  /* Still when paused, or when the system asks for less motion and nobody pressed Play */
+  [data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation-play-state:paused!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){
+    html:not([data-motion=on]) *,html:not([data-motion=on]) *::before,html:not([data-motion=on]) *::after{animation-play-state:paused!important;transition:none!important}
+  }
+  @media (prefers-reduced-motion:no-preference){ @view-transition{navigation:auto} }
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<div class="stage" id="stage">
+  <div class="scene" id="scene">
+    <img class="backdrop" src="aether/gallery/hub.webp" alt="" width="1600" height="900">
+    <canvas id="gl" aria-hidden="true"></canvas>
+  </div>
 
-  <header class="mark">atrx<b>.gg</b></header>
+  <header class="title">
+    <h1>atrx.gg</h1>
+    <p>Games and servers by atrx</p>
+  </header>
 
   <main>
-    <h1>Games and servers by atrx<span class="dim">.</span></h1>
-
-    <a class="card" href="aether/">
-      <img src="aether/gallery/hub.webp" alt="The Memory Nexus, Project Aether's hub" width="1600" height="900">
-      <div class="body">
-        <div class="row"><h2>Project Aether</h2><span class="tag">In development</span></div>
-        <p>A first-person action RPG with endgame-first loot and build-crafting. Windows, Linux and macOS.</p>
-      </div>
+    <a class="gate aether" href="aether/">
+      <span class="frame">
+        <span class="world" id="figments"><img class="on" src="aether/gallery/mesa.webp" alt=""></span>
+        <svg class="ring" viewBox="-200 -200 400 400" aria-hidden="true">
+          <defs>
+            <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3c3f9a"/><stop offset=".55" stop-color="#23256c"/><stop offset="1" stop-color="#14154a"/></linearGradient>
+            <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0c566"/><stop offset=".5" stop-color="#a86f22"/><stop offset="1" stop-color="#e0a848"/></linearGradient>
+            <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8f1ff"/><stop offset=".5" stop-color="#3fb0f5"/><stop offset="1" stop-color="#1767c9"/></linearGradient>
+            <g id="clasp" fill="url(#brass)" stroke="#4a2c0c"><rect x="148" y="-15" width="50" height="8" rx="2"/><rect x="146" y="-4" width="54" height="8" rx="2"/><rect x="148" y="7" width="50" height="8" rx="2"/></g>
+            <path id="crystal" d="M-9-12 9-12 7 12 0 24-8 10Z" fill="url(#ice)" stroke="#dff7ff" stroke-width=".8"/>
+          </defs>
+          <!-- main ring, broken open at the top. Dashes are in degrees. -->
+          <g fill="none" transform="rotate(-52)">
+            <circle r="172" pathLength="360" stroke="url(#stone)" stroke-width="34" stroke-dasharray="284 76"/>
+            <circle r="189" pathLength="360" stroke="url(#brass)" stroke-width="4" stroke-dasharray="284 76"/>
+            <circle r="156" pathLength="360" stroke="url(#brass)" stroke-width="5" stroke-dasharray="284 76"/>
+          </g>
+          <use href="#crystal" transform="rotate(-52) translate(172 -6) rotate(180)"/>
+          <use href="#crystal" transform="rotate(232) translate(172 6)"/>
+          <!-- floating pieces -->
+          <g class="shard"><g fill="none" transform="rotate(-117)"><circle r="176" pathLength="360" stroke="url(#stone)" stroke-width="30" stroke-dasharray="13 347"/><circle r="191" pathLength="360" stroke="url(#brass)" stroke-width="4" stroke-dasharray="13 347"/></g><use href="#crystal" transform="rotate(-103) translate(176 0) scale(.8)"/></g>
+          <g class="shard"><g fill="none" transform="rotate(-96)"><circle r="186" pathLength="360" stroke="url(#stone)" stroke-width="30" stroke-dasharray="14 346"/><circle r="201" pathLength="360" stroke="url(#brass)" stroke-width="4" stroke-dasharray="14 346"/><circle r="172" pathLength="360" stroke="url(#brass)" stroke-width="4" stroke-dasharray="14 346"/></g></g>
+          <g class="shard"><g fill="none" transform="rotate(-74)"><circle r="176" pathLength="360" stroke="url(#stone)" stroke-width="30" stroke-dasharray="12 348"/><circle r="191" pathLength="360" stroke="url(#brass)" stroke-width="4" stroke-dasharray="12 348"/></g><use href="#crystal" transform="rotate(-76) translate(176 0) rotate(180) scale(.8)"/></g>
+          <use href="#clasp" transform="rotate(-16)"/><use href="#clasp" transform="rotate(20)"/>
+          <use href="#clasp" transform="rotate(160)"/><use href="#clasp" transform="rotate(196)"/>
+          <!-- footing -->
+          <path d="M-112 200-84 148-52 166H52L84 148 112 200Z" fill="url(#stone)" stroke="url(#brass)" stroke-width="4"/>
+          <path d="M0 158 16 180 0 196-16 180Z" fill="url(#ice)" stroke="#dff7ff"/>
+        </svg>
+      </span>
+      <span class="sign">
+        <h2>Project Aether</h2>
+        <span>First-person RPG</span>
+        <span class="state">In development</span>
+      </span>
     </a>
 
-    <a class="card server" href="mc/">
-      <div class="body">
-        <div class="row"><h2>Minecraft server</h2><span class="tag state" id="mc">Checking</span></div>
-        <p>All the Mods 10 at mc.atrx.gg</p>
-      </div>
+    <a class="gate mc" id="mc" href="mc/">
+      <span class="frame">
+        <span class="world"><img src="mc/gallery/tower.webp" alt=""><canvas id="swirl" width="48" height="64"></canvas></span>
+        <canvas id="obsidian" width="80" height="96" aria-hidden="true"></canvas>
+        <canvas id="veins" width="80" height="96" aria-hidden="true"></canvas>
+      </span>
+      <span class="sign">
+        <h2>Minecraft</h2>
+        <span>All the Mods 10 server</span>
+        <span class="state" id="mcState">Checking</span>
+      </span>
     </a>
-
-    <div class="loading">
-    <div class="meter">
-      <div class="track" role="progressbar" aria-label="Decorative loading bar, indefinitely stalled" aria-valuetext="Not finished">
-        <div class="fill" id="fill"></div>
-      </div>
-      <span class="pct" id="pct" aria-hidden="true">0%</span>
-    </div>
-
-    <p class="tip">
-      <span class="label">Tip</span>
-      <span id="tipText">This bar is decorative. It will not finish.</span>
-    </p>
-    </div>
   </main>
 
   <footer>
     <a href="https://discord.gg/zE3XmCAZXA">Discord</a>
     <a href="https://github.com/bmdearing">GitHub</a>
-    <span id="year"></span>
+    <button type="button" id="motion" hidden>Pause motion</button>
   </footer>
+</div>
 
+<div class="passage" id="passage" aria-hidden="true">
+  <img id="passageArt" alt="">
+  <div class="loading">
+    <p id="tip"></p>
+    <div class="meter"><div class="track"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+  </div>
 </div>
 
 <script>
-(async function(){
-  var el = document.getElementById("mc");
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+// Follows the system setting until someone uses the button, then remembers their choice.
+let paused = (store.get("motion") || (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on")) === "off";
+const moving = () => !paused && !document.hidden;
+
+/* ── Server status ───────────────────────────────────────────
+   Preview either state with /?mc=up or /?mc=down */
+(async () => {
+  const set = (state, text) => { $("mc").dataset.state = state; $("mcState").textContent = text; };
+  const forced = new URLSearchParams(location.search).get("mc");
+  if (forced) return set(forced, forced === "up" ? "Online, 3 playing" : "Offline");
   try {
-    var res = await fetch("https://api.mcstatus.io/v2/status/java/mc.atrx.gg");
+    const res = await fetch("https://api.mcstatus.io/v2/status/java/mc.atrx.gg");
     if (!res.ok) throw new Error(res.status);
-    var data = await res.json();
-    el.dataset.state = data.online ? "up" : "down";
-    el.textContent = data.online ? "Online, " + (data.players?.online ?? 0) + " playing" : "Offline";
-  } catch {
-    el.textContent = "Status unavailable";
-  }
+    const data = await res.json();
+    data.online ? set("up", `Online, ${data.players?.online ?? 0} playing`) : set("down", "Offline");
+  } catch { set("unknown", "Status unavailable"); }
 })();
 
-(function(){
-  var tips = [
-    "This bar is decorative. It will not finish.",
-    "The domain works. That was step one.",
-    "Bookmark it if you're feeling optimistic.",
-    "Diamonds are most common at Y = -59.",
-    "gg is short for good game. We're working on it.",
-    "Tap Shift to dash. Hold it to sprint.",
-    "Cracked walls are rarely just cracked walls.",
-    "Hold left mouse for a heavy attack.",
-    "Estimated completion: eventually."
-  ];
-
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fill = document.getElementById("fill");
-  var pct  = document.getElementById("pct");
-  var tipEl = document.getElementById("tipText");
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  if (reduce) {
-    fill.style.width = "87%";
-    pct.textContent = "87%";
-    return;
+/* ── Figments seen through the Aether portal ───────────────── */
+const figments = ["mesa", "glacier", "island", "starborn-demon", "trevinstir"];
+let figment = 0;
+setInterval(async () => {
+  if (!moving()) return;
+  const n = (figment + 1) % figments.length;
+  let img = $("figments").children[n];
+  if (!img) {
+    img = new Image();
+    img.alt = "";
+    img.src = `aether/gallery/${figments[n]}.webp`;
+    try { await img.decode(); } catch { return; }
+    $("figments").append(img);
+    img.offsetWidth;                       // commit opacity 0 before fading in
   }
+  $("figments").children[figment].classList.remove("on");
+  img.classList.add("on");
+  figment = n;
+}, 7000);
 
-  // Crawl up to 87, then stall there forever, twitching just enough to look alive.
-  var value = 0;
-  var climb = setInterval(function(){
-    value += Math.random() * 11;
-    if (value >= 87) {
-      value = 87;
-      clearInterval(climb);
-      setInterval(function(){
-        var jitter = 87 + (Math.random() < .5 ? 0 : 1);
-        fill.style.width = jitter + "%";
-        pct.textContent = jitter + "%";
-      }, 2600);
+/* ── Obsidian frame, drawn a pixel at a time ───────────────── */
+const hash = (x, y, s = 0) => { const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
+const smooth = (x, y, s) => {
+  const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g);
+  return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b;
+};
+(() => {
+  const stone = $("obsidian").getContext("2d"), glow = $("veins").getContext("2d");
+  const tones = ["#0d0917", "#161022", "#211833", "#31244d", "#49376f"];
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 80; x++) {
+    if (x >= 16 && x < 64 && y >= 16 && y < 80) continue;
+    const bx = x % 16, by = y % 16;
+    let v = smooth(x / 5, y / 3, 1) * .62 + hash(x, y, 2) * .2;
+    if (bx === 0 || by === 0) v += .16;
+    if (bx === 15 || by === 15) v -= .4;
+    if ((x === 15 || x === 64) && y > 14 && y < 81 || (y === 15 || y === 80) && x > 14 && x < 65) v = y === 80 ? 1 : .05;
+    stone.fillStyle = tones[Math.max(0, Math.min(4, Math.floor(v * 4.4)))];
+    stone.fillRect(x, y, 1, 1);
+    // sculk creeping up from the base and down from one corner
+    const reach = Math.max((y - 60) / 36 + (smooth(x / 9, 0, 6) - .5) * .8, 1 - Math.hypot(x - 80, y) / 34);
+    const vein = Math.abs(smooth(x / 6, y / 6, 5) - .5);
+    if (reach > 0 && vein < reach * .22) {
+      stone.fillStyle = hash(x, y, 7) > .5 ? "#0a2630" : "#0c3540";
+      stone.fillRect(x, y, 1, 1);
+      if (hash(x, y, 9) > .9) { glow.fillStyle = hash(x, y, 4) > .5 ? "#2fe0e0" : "#128f9c"; glow.fillRect(x, y, 1, 1); }
     }
-    fill.style.width = value + "%";
-    pct.textContent = Math.floor(value) + "%";
-  }, 520);
-
-  // Rotate tips the way a loading screen does.
-  var i = 0;
-  setInterval(function(){
-    tipEl.style.opacity = 0;
-    setTimeout(function(){
-      i = (i + 1) % tips.length;
-      tipEl.textContent = tips[i];
-      tipEl.style.opacity = 1;
-    }, 400);
-  }, 5200);
+  }
 })();
+const swirl = $("swirl").getContext("2d"), cells = swirl.createImageData(48, 64);
+function drawSwirl(t) {
+  for (let y = 0, k = 0; y < 64; y++) for (let x = 0; x < 48; x++, k += 4) {
+    const dx = (x - 24) / 24, dy = (y - 32) / 32, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const v = Math.sin(a * 3 + r * 9 - t * 1.1) * .5 + smooth(x / 5, y / 5 + t * .9, 3);
+    const q = Math.max(0, Math.round((v * .5 + r * .45 - .3) * 5) / 5);
+    cells.data[k] = 20 * q; cells.data[k + 1] = 190 * q; cells.data[k + 2] = 205 * q; cells.data[k + 3] = 255;
+  }
+  swirl.putImageData(cells, 0, 0);
+}
+
+/* ── The Nexus itself ────────────────────────────────────────
+   One screenshot plus a small map of what is solid. The shader
+   drifts the sky, slides the floor and buildings by depth, and
+   turns the markings on the floor.                              */
+const FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D art, solid;
+uniform vec2 res;
+uniform float unit, time, cam;
+out vec4 color;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+}
+vec3 at(vec2 p){ return texture(art, p / vec2(1600, 900)).rgb; }
+float ticks(vec2 g, float inner, float outer, float count, float turn, float seed){
+  float r = length(g), a = (atan(g.y, g.x) / 6.28318 + .5 + turn) * count;
+  float w = fwidth(r) + .002, edge = abs(fract(a) - .5);
+  float aw = count * fwidth(r) / (6.28318 * r) + .01;
+  return smoothstep(inner - w, inner + w, r) * smoothstep(outer + w, outer - w, r)
+       * smoothstep(.36 + aw, .36 - aw, edge) * step(.45, hash(vec2(mod(floor(a), count), seed)));
+}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x - res.x*.5, res.y*.5 - gl_FragCoord.y) / unit + vec2(800, 450);
+
+  // how far each point slides as the camera moves
+  float depth = max(p.y - 470., mix(45., 110., smoothstep(220., 420., abs(p.x - 800.))));
+  float m = texture(solid, (p + vec2(cam*depth, 0)) / vec2(1600, 900)).r;
+  vec2 s = p + vec2(cam*depth*m, 0);
+
+  // sky: two overlapping drifts, each hidden while it resets
+  vec2 q = p * .0045;
+  vec2 flow = vec2(noise(q + 7.) - .1, noise(q + 31.) - .5) * 95. * (1. - m);
+  float a = fract(time*.035), b = fract(a + .5);
+  vec3 c = mix(at(s - flow*(b - .5)), at(s - flow*(a - .5)), 1. - abs(2.*a - 1.));
+
+  // the crystal breathes
+  c += vec3(.10, .42, .75) * exp(-dot(p - vec2(800, 325), p - vec2(800, 325)) / 2600.) * (.35 + .35*sin(time*1.3));
+
+  // floor markings, in floor space
+  if (s.y > 535.) {
+    float z = 1. / (s.y - 470.);
+    vec2 g = vec2((s.x - 800.) * z * .001687, z - .007874) / .00546;
+    float r = length(g);
+    float mark = ticks(g, .80, .83, 72., time*.012, 1.) + .7*ticks(g, .88, .905, 56., -time*.008, 2.)
+               + .8*ticks(g, .55, .60, 48., -time*.02, 3.) + .8*ticks(g, .64, .68, 60., time*.016, 4.);
+    float wave = fract(time*.13) * 1.5;
+    mark += .35 * exp(-pow((r - wave)*16., 2.)) * (1. - smoothstep(.5, 1.2, wave));
+    c += vec3(.28, .68, 1.) * mark * .6;
+  }
+  color = vec4(c, 1);
+}`;
+
+const scene = (() => {
+  const canvas = $("gl"), gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+  if (!gl) return null;                    // the plain screenshot stays in place
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
+void main(){ gl_Position = vec4(vec2(gl_VertexID == 1 ? 3 : -1, gl_VertexID == 2 ? 3 : -1), 0, 1); }`));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return null; }
+  gl.useProgram(prog);
+  const uni = n => gl.getUniformLocation(prog, n);
+  const U = { res: uni("res"), unit: uni("unit"), time: uni("time"), cam: uni("cam") };
+  let ready = false, lost = false;
+  canvas.addEventListener("webglcontextlost", () => { lost = true; canvas.classList.remove("ready"); });
+
+  const load = async (src, slot, name) => {
+    const img = new Image(); img.src = src; await img.decode();
+    gl.activeTexture(gl.TEXTURE0 + slot);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(uni(name), slot);
+  };
+  function draw(time, cam) {
+    if (!ready || lost) return;
+    gl.uniform1f(U.time, time); gl.uniform1f(U.cam, cam);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function size() {
+    const k = Math.min(devicePixelRatio || 1, 1.5), w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(U.res, canvas.width, canvas.height);
+    gl.uniform1f(U.unit, 1.04 * Math.max(w / 1600, h / 900) * k);   // same sum as --u
+  }
+  Promise.all([load("aether/gallery/hub.webp", 0, "art"), load("nexus/depth.png", 1, "solid")])
+    .then(() => { ready = true; size(); draw(clock, cam); canvas.classList.add("ready"); }).catch(() => {});
+  return { draw, size };
+})();
+
+/* ── Loop ──────────────────────────────────────────────────── */
+var clock = 8, cam = 0, aim = 0, last = 0, swirlAt = 0;
+addEventListener("pointermove", e => { if (e.pointerType === "mouse") aim = (e.clientX / innerWidth - .5) * .17; });
+document.addEventListener("mouseleave", () => { aim = 0; });
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, .1); last = now;
+  if (!moving()) return;
+  clock += dt;
+  cam += (aim - cam) * (1 - Math.exp(-dt * 4));
+  root.style.setProperty("--cam", cam.toFixed(4));
+  scene?.draw(clock, cam);
+  if ($("mc").dataset.state === "up" && clock - swirlAt > .12) { swirlAt = clock; drawSwirl(clock); }
+}
+new ResizeObserver(() => { scene?.size(); scene?.draw(clock, cam); }).observe($("stage"));
+drawSwirl(clock);
+requestAnimationFrame(frame);
+
+function showMotion() {
+  root.dataset.motion = paused ? "off" : "on";
+  $("motion").textContent = paused ? "Play motion" : "Pause motion";
+}
+$("motion").hidden = false;
+$("motion").onclick = () => { paused = !paused; store.set("motion", paused ? "off" : "on"); showMotion(); };
+showMotion();
+
+/* ── Stepping through a portal ─────────────────────────────── */
+const tips = {
+  aether: ["Tap Shift to dash. Hold it to sprint.", "Cracked walls are rarely just cracked walls.", "Hold left mouse for a heavy attack.", "Estimated completion: eventually."],
+  mc: ["Diamonds are most common at Y = -59.", "This bar is decorative. It will not finish.", "gg is short for good game. We're working on it."],
+};
+let leaving = 0;
+for (const gate of document.querySelectorAll(".gate")) gate.addEventListener("click", e => {
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || paused) return;
+  e.preventDefault();
+  if (leaving) return;
+  const aether = gate.classList.contains("aether");
+  const hole = gate.querySelector(".world"), box = hole.getBoundingClientRect();
+  const x = box.left + box.width / 2, y = box.top + box.height / 2;
+  const art = hole.querySelector("img.on") || hole.querySelector("img");
+
+  if (aether) try { sessionStorage.setItem("figment", figments[figment]); } catch {}   // arrive in the same place
+  $("passageArt").src = art.src;
+  $("passageArt").style.filter = getComputedStyle(art).filter;
+  const list = tips[aether ? "aether" : "mc"];
+  $("tip").textContent = list[Math.floor(Math.random() * list.length)];
+  $("passage").classList.add("open");
+
+  const from = aether ? `circle(${box.width / 2}px at ${x}px ${y}px)`
+                      : `inset(${box.top}px ${innerWidth - box.right}px ${innerHeight - box.bottom}px ${box.left}px)`;
+  const to = aether ? `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` : "inset(0px 0px 0px 0px)";
+  const ease = "cubic-bezier(.75,0,.5,1)";          // opens slower than the picture grows, so no edge shows
+  $("passage").animate({ clipPath: [from, to] }, { duration: 850, easing: ease, fill: "forwards" });
+  // Start the full-screen picture exactly where the portal was showing it.
+  const ratio = art.naturalWidth / art.naturalHeight || 16 / 9;
+  const seen = Math.max(box.height, box.width / ratio) * 1.14;
+  const full = Math.max(innerHeight, innerWidth / ratio);
+  $("passageArt").style.width = full * ratio + "px"; $("passageArt").style.height = full + "px";
+  const side = aether ? 0 : (seen * ratio - box.width * 1.14) * .22;      // the tower sits left of centre
+  $("passageArt").animate({ transform: [`translate(${x + side - innerWidth / 2}px, ${y - innerHeight / 2}px) scale(${seen / full})`, "none"] }, { duration: 400, easing: "cubic-bezier(.3,0,.2,1)", fill: "forwards" });
+  $("scene").style.transformOrigin = `${x}px ${y}px`;
+  $("scene").style.transform = "scale(2.2)";
+
+  // Up to 87%, then it stalls. It always stalls.
+  const start = performance.now();
+  (function load(now) {
+    const v = Math.min(.87, Math.max(0, now - start - 250) / 900 * .87);
+    $("fill").style.transform = `scaleX(${v})`;
+    $("pct").textContent = Math.round(v * 100) + "%";
+    if (leaving) requestAnimationFrame(load);
+  })(start, leaving = setTimeout(() => { location.href = gate.href; }, 1500));
+});
+// Coming back with the browser's Back button: put the room back together.
+addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  clearTimeout(leaving); leaving = 0;
+  $("passage").classList.remove("open");
+  for (const el of [$("passage"), $("passageArt")]) el.getAnimations().forEach(a => a.cancel());
+  $("scene").style.transform = "";
+});
 </script>
 </body>
 </html>

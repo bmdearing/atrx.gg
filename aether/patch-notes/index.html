@@ -11,84 +11,64 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b0a26">
+<link rel="stylesheet" href="../../nexus/world.css">
 <style>
-  :root{
-    --bg:#16141f;
-    --surface:#221e30;
-    --line:#332c47;
-    --text:#e9e5f2;
-    --muted:#a39cba;
-    --accent:#f2a65a;
+  .top{
+    padding:clamp(7rem,20vh,11rem) var(--gutter) 2.5rem;
+    background:linear-gradient(rgba(11,10,38,.25),var(--navy)),url(../gallery/hub.webp) 50% 38%/cover;
   }
+  h1{font-size:clamp(3.2rem,10vw,7rem);line-height:.85}
+  .layout{display:grid;grid-template-columns:13rem minmax(0,46rem);gap:clamp(1.5rem,5vw,5rem);padding:0 var(--gutter) 3rem;align-items:start}
+  .index{position:sticky;top:5rem;padding:1rem 1.1rem;display:grid;gap:1rem}
+  .index ul{display:flex;flex-direction:column;gap:.15rem}
+  .index a{font-weight:700;font-size:1.3rem;text-decoration:none}
+  .index a:hover{text-decoration:underline}
+  .filters{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;border-top:2px solid var(--gold);padding-top:.8rem}
+  .filters button{background:none;border:0;padding:.15rem 0;font-weight:600}
+  .filters button:hover{color:#fff}
+  .filters button[aria-pressed=true]{color:var(--crystal);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
 
-  *{box-sizing:border-box;margin:0;padding:0}
-
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:"JetBrains Mono",ui-monospace,monospace;
-    min-height:100vh;
-    padding:clamp(1.5rem,5vw,4rem);
-  }
-  body::after{
-    content:"";position:fixed;inset:0;pointer-events:none;
-    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);
-  }
-
-  a{color:var(--accent)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-
-  .wrap{max-width:54rem;margin:0 auto}
-  header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
-  .mark{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-  .mark b{color:var(--accent);font-weight:500}
-  header a:last-child{font-size:.8rem}
-
-  h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;line-height:1.05}
-  h1{font-size:clamp(2.4rem,8vw,5rem);letter-spacing:-.03em;margin-top:clamp(2rem,6vh,4rem)}
-
-  article{margin-top:clamp(2rem,6vh,3.5rem);border-top:1px solid var(--line);padding-top:1.5rem;scroll-margin-top:1rem}
-  h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+  article+article{margin-top:4.5rem}
+  h2{font-size:clamp(2.8rem,7vw,4.2rem)}
   h2 a{color:inherit;text-decoration:none}
-  h2 a:hover{color:var(--accent)}
-  time{display:block;margin-top:.5rem;font-size:.8rem;color:var(--muted)}
-  h3{font-size:1.5rem;margin-top:2.5rem}
-  h4{font-size:.95rem;font-weight:700;margin-top:1.5rem;color:var(--accent)}
-  p,li{font-size:.9rem;line-height:1.75;color:var(--muted);max-width:44rem}
-  article>p{margin-top:1rem}
-  ul{margin-top:.75rem;padding-left:1.2rem}
-  li+li{margin-top:.5rem}
-  li::marker{color:var(--accent)}
-  strong{color:var(--text);font-weight:500}
-
-  .warn{margin-top:1.5rem;padding:1.1rem 1.25rem;background:var(--surface);border:1px solid var(--accent)}
+  time{display:block;margin-top:.2rem;font-weight:600;color:#aaa9d6}
+  h3{font-size:2.1rem;margin-top:2.6rem;padding-bottom:.4rem;border-bottom:2px solid var(--gold)}
+  h4{font-size:1.35rem;font-weight:700;margin-top:1.4rem;color:var(--crystal);line-height:1.2}
+  article>p{margin-top:1rem;font-size:1.3rem}
+  article ul{margin-top:.6rem;padding-left:1.2rem;list-style:disc}
+  li+li{margin-top:.4rem}
+  .index li+li{margin-top:0}
+  li::marker{color:var(--gold-hi)}
+  .warn{margin-top:1.5rem;padding:1.1rem 1.3rem}
   .warn p+p{margin-top:.6rem}
-  code{color:var(--text);font:inherit;overflow-wrap:anywhere}
-
-  footer{margin-top:4rem;font-size:.72rem;color:var(--muted)}
-  footer a{color:var(--muted)}
-  footer a:hover{color:var(--accent)}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;color:#fff;overflow-wrap:anywhere}
+  @media (max-width:52rem){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .index{position:static}
+    .index ul,.filters{flex-direction:row;flex-wrap:wrap;gap:.2rem 1.1rem}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <a class="mark" href="https://atrx.gg">atrx<b>.gg</b></a>
-    <a href="../">Download Project Aether</a>
-  </header>
+<header class="bar">
+  <a class="home" href="../../" aria-label="atrx.gg, back to the Nexus"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="none" transform="rotate(-50)"><circle r="14" pathLength="360" stroke="#4649b0" stroke-width="6" stroke-dasharray="280 80"/><circle r="17.5" pathLength="360" stroke="#e0a848" stroke-width="1.6" stroke-dasharray="280 80"/><circle r="10.5" pathLength="360" stroke="#e0a848" stroke-width="1.6" stroke-dasharray="280 80"/></g><path d="M0-19 3-15 0-10-3-15Z" fill="#8fdcff"/></svg>atrx.gg</a>
+  <a href="../">Project Aether</a>
+</header>
 
-  <main>
-    <h1>Patch notes</h1>
-
+<main>
+  <div class="top"><h1>Patch notes</h1></div>
+  <div class="layout">
+    <nav class="index sign" id="index" aria-label="Versions" hidden></nav>
+    <div id="notes">
     <article id="v0.21.0">
       <h2><a href="#v0.21.0">v0.21.0</a></h2>
       <time datetime="2027-01-02">January 2, 2027</time>
       <p>The open world fills up: weather and moving storms, 49 new towns, travellers on the roads, and ore, herbs and trees to gather. Every weapon type can now be crafted, melee hits what your weapon touches, and enemies find you by sight and sound.</p>
 
-      <div class="warn">
+      <div class="warn sign">
         <p><strong>Saves from v0.20.0 work in this version.</strong> Your weapons are converted the first time you load, so their damage numbers will change. Melee weapons you already own lose their built-in trait.</p>
         <p>To be safe, copy your save folder first. On Windows it's <code>%APPDATA%\Godot\app_userdata\Project Aether</code>.</p>
       </div>
@@ -186,7 +166,7 @@
       <time datetime="2026-12-24">December 24, 2026</time>
       <p>The biggest update so far. The Campaign now takes place in a huge open world with towns, a railway and dragons. Crafting is rebuilt around materials, and melee has new attack chains and guards.</p>
 
-      <div class="warn">
+      <div class="warn sign">
         <p><strong>Saves from v0.10.0 and earlier don't work in this version.</strong> Items and crafting changed completely, so old characters and stashes can't be loaded.</p>
         <p>The title screen offers to delete them. Choose <strong>Not now</strong> to keep the files.</p>
       </div>
@@ -260,13 +240,47 @@
         <li>Many models, sounds and numbers are still placeholders.</li>
       </ul>
     </article>
-  </main>
+    </div>
+  </div>
+</main>
 
-  <footer>
-    <a href="https://discord.gg/zE3XmCAZXA">Discord: feedback and bug reports</a>
-    <a href="https://atrx.gg">Back to atrx.gg</a>
-  </footer>
+<footer>
+  <a href="../">Download Project Aether</a>
+  <a href="https://discord.gg/zE3XmCAZXA">Discord: feedback and bug reports</a>
+  <a href="../../">Back to the Nexus</a>
+</footer>
 
-</div>
+<script src="../../nexus/world.js"></script>
+<script>
+/* Builds the version list and filters from the notes themselves, so a new
+   version only needs a new <article>. */
+const articles = [...document.querySelectorAll("article")], index = document.getElementById("index");
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+index.append(el("ul", {}, ...articles.map(a => el("li", {}, el("a", { href: "#" + a.id, textContent: a.id })))));
+
+const kinds = [...new Set([...document.querySelectorAll("h3")].map(h => h.textContent))];
+const filters = el("div", { className: "filters" });
+for (const kind of ["Everything", ...kinds]) {
+  const b = el("button", { type: "button", textContent: kind });
+  b.setAttribute("aria-pressed", kind === "Everything");
+  b.onclick = () => {
+    for (const o of filters.children) o.setAttribute("aria-pressed", o === b);
+    for (const a of articles) {
+      let current = null, any = false;
+      for (const n of a.children) {
+        if (n.tagName === "H3") current = n.textContent;
+        if (!current) continue;
+        n.hidden = kind !== "Everything" && current !== kind;
+        any ||= !n.hidden;
+      }
+      a.hidden = kind !== "Everything" && !any;
+    }
+  };
+  filters.append(b);
+}
+index.append(filters);
+index.hidden = false;
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
 </body>
 </html>

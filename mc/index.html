@@ -7,251 +7,136 @@
 <meta name="description" content="Live status for the atrx.gg Minecraft server.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#07090f">
+<link rel="stylesheet" href="../nexus/world.css">
 <style>
-  /* ─── Design tokens ───────────────────────────────────────────────
-     Same palette and faces as the root page. A site should feel like
-     one place; consistency here is the point, not a shortcut.        */
-  :root{
-    --bg:#16141f;
-    --surface:#221e30;
-    --line:#332c47;
-    --text:#e9e5f2;
-    --muted:#8a83a3;
-    --accent:#f2a65a;   /* amber — used for anything live or actionable */
-    --live:#7dd3a0;     /* green — reserved strictly for "server is up" */
-    --down:#c86a72;
-  }
+  :root{--stone:#0b0814;--live:#8b84ad;--edge:#3a2d59;--px:4px}
+  html,body{background:var(--stone)}
+  html[data-state=up]{--live:var(--sculk);--edge:#1c6f78}
+  .name,h2,.px{font-family:"Jersey 10","Rajdhani",sans-serif;font-weight:400;color:#e9f7f5}
+  a{color:var(--sculk)}
+  .bar{background:linear-gradient(to bottom,rgba(5,6,12,.9),transparent)}
 
-  *{box-sizing:border-box;margin:0;padding:0}
+  .status{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--live)}
+  .status::before{content:"";width:12px;height:12px;background:var(--live);box-shadow:0 0 0 4px #05060c}
+  [data-state=up] .status::before{box-shadow:0 0 0 4px #05060c,0 0 22px 6px var(--sculk)}
 
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:"JetBrains Mono",ui-monospace,monospace;
-    min-height:100vh;
-    padding:clamp(1.5rem,5vw,4rem);
-    display:flex;
-    flex-direction:column;
-    gap:clamp(2rem,6vh,4rem);
-  }
-  body::after{
-    content:"";position:fixed;inset:0;pointer-events:none;
-    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);
-  }
+  /* ── The citadel ── */
+  .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:7rem var(--gutter) 10rem;overflow:hidden;isolation:isolate}
+  .hero>img{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;filter:brightness(1) saturate(.35);transition:filter 1.4s}
+  [data-state=up] .hero>img{filter:brightness(2.1) saturate(1.2)}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(to top,var(--stone) 4%,rgba(7,8,16,.55) 45%,transparent 80%)}
+  #sculk{position:absolute;left:0;bottom:-1px;z-index:-1;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 
-  a{color:var(--accent)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-
-  .wrap{width:100%;max-width:54rem;margin:0 auto}
-
-  /* ─── Header ─── */
-  header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
-  .mark{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-  .mark b{color:var(--accent);font-weight:500}
-
-  .state{
-    display:flex;align-items:center;gap:.6rem;
-    font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
-  }
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
-  .state[data-state="up"] .dot{background:var(--live);animation:pulse 2.4s ease-in-out infinite}
-  .state[data-state="up"]{color:var(--live)}
-  .state[data-state="down"] .dot{background:var(--down)}
-  .state[data-state="down"]{color:var(--down)}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-
-  /* ─── Hero: the address is the whole point of the page ─── */
-  .hero{margin-top:clamp(2rem,8vh,5rem)}
-  .eyebrow{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
-
+  .lead{font-size:1.6rem;font-weight:600;color:#fff}
   .address{
-    display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
-    background:none;border:none;padding:0;cursor:pointer;
-    font-family:"Bricolage Grotesque",system-ui,sans-serif;
-    font-weight:800;
-    font-size:clamp(2rem,9vw,5.5rem);
-    line-height:1;
-    letter-spacing:-.03em;
-    color:var(--text);
-    text-align:left;
+    display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.4rem;width:fit-content;max-width:100%;
+    background:none;border:0;text-align:left;
   }
-  .address:hover .copy,.address:focus-visible .copy{color:var(--accent);border-color:var(--accent)}
-  .copy{
-    font-family:"JetBrains Mono",monospace;
-    font-size:.7rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);border:1px solid var(--line);
-    padding:.45rem .7rem;transition:color .2s,border-color .2s;
-    white-space:nowrap;
+  .name{font-size:clamp(4.2rem,17vw,14rem);line-height:.72;padding:.08em 0 .12em;text-shadow:.035em .035em 0 #05060c}
+  [data-state=up] .name{text-shadow:.035em .035em 0 #0d4a52,0 0 .5em rgba(47,224,224,.35)}
+  .copy{font-size:1.9rem;line-height:1;padding:.45rem 1.1rem .5rem;color:#e9f7f5}
+  .block{
+    background:#15101f;
+    border:var(--px) solid #05040a;
+    box-shadow:inset var(--px) var(--px) 0 var(--edge),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 #0a0712;
   }
+  .address:hover .copy{background:#1b3a44}
+  .address:active .copy{translate:0 4px}
+  .blurb{max-width:38rem;margin-top:.9rem;font-size:1.25rem}
 
-  .modpack{margin-top:1.5rem;font-size:.95rem;color:var(--muted);line-height:1.7;max-width:38rem}
-  .modpack strong{color:var(--text);font-weight:500}
+  /* ── Below ground ── */
+  .under{position:relative;padding:3rem var(--gutter) 5rem;background-color:var(--stone);background-size:256px;image-rendering:pixelated}
+  .under>*{max-width:76rem}
+  h2{font-size:clamp(2.6rem,6vw,4.2rem);line-height:.85}
+  section+section{margin-top:clamp(3.5rem,9vh,6rem)}
 
-  /* ─── Signature: occupancy as inventory slots ───────────────────
-     A hotbar reads as "how full is this server" at a glance in a way
-     that "3 / 20" does not, and it borrows the game's own vocabulary. */
-  .occupancy{margin-top:clamp(2.5rem,7vh,4rem);border-top:1px solid var(--line);padding-top:1.5rem}
-  .occ-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem}
-  .occ-label{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-  .occ-count{font-size:.85rem;color:var(--accent);font-variant-numeric:tabular-nums}
+  .who{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap}
+  .who .px{font-size:2.6rem;line-height:1;color:var(--live)}
+  .slots{display:flex;flex-wrap:wrap;gap:8px;margin:1.1rem 0 .9rem}
+  .slot{width:40px;height:40px;background:#0a1d26;border:var(--px) solid #05040a;box-shadow:inset var(--px) var(--px) 0 #12323d,inset -4px -4px 0 #06131a}
+  .slot.filled{background:var(--sculk);box-shadow:inset 4px 4px 0 #b9ffff,inset -4px -4px 0 #128f9c,0 0 20px rgba(47,224,224,.55)}
+  .roster{font-size:1.25rem}
+  .roster b{color:#fff}
 
-  .slots{display:flex;flex-wrap:wrap;gap:5px}
-  .slot{
-    width:26px;height:26px;
-    border:1px solid var(--line);
-    background:var(--surface);
-  }
-  .slot.filled{background:var(--accent);border-color:var(--accent)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.2rem;margin-top:1.4rem}
+  .steps li{padding:1.3rem 1.4rem 1.5rem}
+  .steps .px{display:block;font-size:3.6rem;line-height:.8;margin-bottom:.7rem;color:#ff5148}      /* the red of the citadel's runes */
+  .facts{display:flex;flex-wrap:wrap;gap:.9rem 2.6rem;margin-top:1.8rem}
+  dt{color:#a9a3c4}
+  dd{font-weight:700;font-size:1.35rem;color:#fff;line-height:1.2}
 
-  .roster{margin-top:1rem;font-size:.85rem;color:var(--muted);line-height:1.8}
-  .roster span{color:var(--text)}
+  figure{position:relative}
+  figure .block{padding:calc(var(--px)*3);display:block}
+  figure img{display:block;width:100%;height:auto;image-rendering:auto;filter:brightness(1.6)}
+  figcaption{margin-top:.7rem;font-weight:600;font-size:1.25rem;color:#fff}
+  .gallery{display:grid;gap:2rem}
 
-  /* ─── Detail strip ─── */
-  .details{
-    margin-top:2rem;display:grid;gap:1px;background:var(--line);
-    grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
-    border:1px solid var(--line);
-  }
-  .detail{background:var(--bg);padding:1rem 1.1rem}
-  .detail dt{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
-  .detail dd{font-size:.9rem;word-break:break-word}
-
-  /* ─── Join steps: numbered because the order genuinely matters ─── */
-  .join{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1.5rem}
-  .steps{list-style:none;counter-reset:s;margin-top:1rem;display:grid;gap:.9rem;max-width:42rem}
-  .steps li{
-    counter-increment:s;position:relative;padding-left:2.2rem;
-    font-size:.9rem;line-height:1.65;color:var(--muted);
-  }
-  .steps li::before{
-    content:counter(s);position:absolute;left:0;top:.1rem;
-    font-size:.7rem;color:var(--accent);border:1px solid var(--line);
-    width:1.5rem;height:1.5rem;display:grid;place-items:center;
-  }
-  .steps strong{color:var(--text);font-weight:500}
-
-  /* ─── Gallery ─── */
-  .gallery{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1.5rem}
-
-  .viewer{position:relative;margin-top:1rem;background:var(--surface);border:1px solid var(--line)}
-
-  /* Reserving the aspect ratio stops the page jumping as images load. */
-  .frame{aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden}
-  .frame img{width:100%;height:100%;object-fit:cover;display:block;opacity:1;transition:opacity .18s ease}
-  .frame img.swapping{opacity:.35}
-
-  /* Wide invisible hit zones down each side — the whole left half is "back". */
-  .nav{
-    position:absolute;top:0;bottom:0;width:32%;
-    border:none;background:none;cursor:pointer;color:var(--text);
-    font-size:2rem;line-height:1;opacity:.35;transition:opacity .2s;
-    display:grid;align-items:center;
-  }
-  .nav:hover,.nav:focus-visible{opacity:1}
-  #prev{left:0;justify-items:start;padding-left:1rem}
-  #next{right:0;justify-items:end;padding-right:1rem}
-
-  .cap{
-    margin-top:.75rem;display:flex;justify-content:space-between;gap:1rem;
-    align-items:baseline;font-size:.82rem;color:var(--muted);
-  }
-  #counter{font-variant-numeric:tabular-nums;flex-shrink:0}
-
-  @media (prefers-reduced-motion:reduce){
-    .frame img{transition:none}
-  }
-
-  footer{margin-top:auto;padding-top:2rem;font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
-  footer a:hover{color:var(--accent);border-color:var(--accent)}
-
-  @media (prefers-reduced-motion:reduce){
-    .state[data-state="up"] .dot{animation:none}
-  }
+  footer{background:#07050d}
+  footer span{padding:.5rem 0;margin-left:auto;color:#a9a3c4}
+  @media (max-width:44rem){ .hero{padding-bottom:7.5rem} :root{--px:3px} .slot{width:32px;height:32px} footer span{margin-left:0} }
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<header class="bar">
+  <a class="home" href="../" aria-label="atrx.gg, back to the Nexus"><svg viewBox="-20 -20 40 40" aria-hidden="true"><g fill="none" transform="rotate(-50)"><circle r="14" pathLength="360" stroke="#4649b0" stroke-width="6" stroke-dasharray="280 80"/><circle r="17.5" pathLength="360" stroke="#e0a848" stroke-width="1.6" stroke-dasharray="280 80"/><circle r="10.5" pathLength="360" stroke="#e0a848" stroke-width="1.6" stroke-dasharray="280 80"/></g><path d="M0-19 3-15 0-10-3-15Z" fill="#8fdcff"/></svg>atrx.gg</a>
+  <span class="status" id="stateText" role="status">Checking</span>
+</header>
 
-  <header>
-    <a class="mark" href="https://atrx.gg">atrx<b>.gg</b></a>
-    <div class="state" id="state" data-state="loading">
-      <span class="dot"></span>
-      <span id="stateText">Checking</span>
-    </div>
-  </header>
-
-  <main class="hero">
-    <p class="eyebrow">Connect at</p>
-
-    <button class="address" id="copyBtn" title="Copy the server address">
-      <span id="addressText">mc.atrx.gg</span>
-      <span class="copy" id="copyLabel">Copy</span>
+<main>
+  <div class="hero" id="hero">
+    <img src="gallery/tower.webp" alt="" width="1600" height="1010">
+    <canvas id="sculk" aria-hidden="true"></canvas>
+    <h1 class="lead">Minecraft server</h1>
+    <button class="address" id="copyBtn" type="button" title="Copy the server address">
+      <span class="name" id="addressText">mc.atrx.gg</span>
+      <span class="copy block px" id="copyLabel" aria-live="polite">Copy</span>
     </button>
+    <p class="blurb" id="modpack"></p>
+  </div>
 
-    <p class="modpack" id="modpack"></p>
-
-    <section class="occupancy">
-      <div class="occ-head">
-        <span class="occ-label">Who's on</span>
-        <span class="occ-count" id="count">—</span>
-      </div>
+  <div class="under" id="under">
+    <section>
+      <div class="who"><h2>Who's on</h2><span class="px" id="count"></span></div>
       <div class="slots" id="slots" role="img" aria-label="Player slots"></div>
-      <p class="roster" id="roster"></p>
+      <p class="roster" id="roster">Listening for players.</p>
     </section>
 
-    <dl class="details">
-      <div class="detail"><dt>Modpack</dt><dd id="packName">—</dd></div>
-      <div class="detail"><dt>Pack version</dt><dd id="packVer">—</dd></div>
-      <div class="detail"><dt>Loader</dt><dd id="loader">—</dd></div>
-      <div class="detail"><dt>Reported version</dt><dd id="version">—</dd></div>
-    </dl>
-
-    <section class="join">
-      <p class="occ-label">Before you connect</p>
+    <section>
+      <h2>Before you connect</h2>
       <ol class="steps">
-        <li>Install <a href="" id="packLink">the pack</a> through the CurseForge app.</li>
-        <li>Check the version matches <strong id="packVer2">—</strong>. A mismatch fails with missing-mod errors.</li>
-        <li>Launch that profile, add <strong id="addr2">mc.atrx.gg</strong> as a server, join.</li>
+        <li class="block"><span class="px" aria-hidden="true">1</span>Install <a href="" id="packLink">the pack</a> through the CurseForge app.</li>
+        <li class="block"><span class="px" aria-hidden="true">2</span>Check the version matches <strong id="packVer2"></strong>. A mismatch fails with missing-mod errors.</li>
+        <li class="block"><span class="px" aria-hidden="true">3</span>Launch that profile, add <strong id="addr2">mc.atrx.gg</strong> as a server, join.</li>
       </ol>
+      <dl class="facts">
+        <div><dt>Modpack</dt><dd id="packName"></dd></div>
+        <div><dt>Pack version</dt><dd id="packVer"></dd></div>
+        <div><dt>Loader</dt><dd id="loader"></dd></div>
+        <div id="reported" hidden><dt>Server reports</dt><dd id="version"></dd></div>
+      </dl>
     </section>
-    <section class="gallery" id="gallery" hidden>
-      <p class="occ-label">From the server</p>
 
-      <div class="viewer">
-        <button class="nav" id="prev" type="button" aria-label="Previous image">
-          <span aria-hidden="true">‹</span>
-        </button>
-
-        <div class="frame">
-          <img id="shot" alt="" width="1600" height="900">
-        </div>
-
-        <button class="nav" id="next" type="button" aria-label="Next image">
-          <span aria-hidden="true">›</span>
-        </button>
-      </div>
-
-      <div class="cap">
-        <p id="caption"></p>
-        <span id="counter" aria-live="polite"></span>
-      </div>
+    <section id="gallery" hidden>
+      <h2>From the server</h2>
+      <div class="gallery" id="shots" style="margin-top:1.4rem"></div>
     </section>
-  </main>
+  </div>
+</main>
 
-  <footer>
-    <span id="updated">—</span>
-    <a href="https://atrx.gg">Back to atrx.gg</a>
-  </footer>
+<footer>
+  <a href="../">Back to the Nexus</a>
+  <a href="https://discord.gg/zE3XmCAZXA">Discord</a>
+  <button type="button" id="motion" hidden>Pause motion</button>
+  <span id="updated"></span>
+</footer>
 
-</div>
-
+<script src="../nexus/world.js"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════
-   CONFIG — edit these four lines and nothing else.
+   CONFIG — edit these lines and nothing else.
    ══════════════════════════════════════════════════════════════════ */
 const CONFIG = {
   address:     "mc.atrx.gg",
@@ -261,16 +146,16 @@ const CONFIG = {
   packUrl:     "https://www.curseforge.com/minecraft/modpacks/all-the-mods-10",
   blurb:       "Survival world, whitelist off.",
 
-  /* Screenshots. Files live in mc/gallery/. Static hosting can't list a
-     folder, so each one has to be named here. Order is display order. */
+  /* Screenshots shown down the page, in this order. Files live in mc/gallery/.
+     The Sculk Citadel (tower.webp) already fills the top of the page. */
   gallery: [
-    { file:"gallery/tower.webp",   caption:"Sculk Citadel, alone in the night." },
     { file:"gallery/library.webp",    caption:"A dark and forbidden library." },
   ]
 };
 /* ════════════════════════════════════════════════════════════════ */
 
 const $ = id => document.getElementById(id);
+const root = document.documentElement;
 
 // ── Copy the address to the clipboard ──────────────────────────────
 $("addressText").textContent = CONFIG.address;
@@ -279,12 +164,10 @@ $("copyBtn").addEventListener("click", async () => {
     await navigator.clipboard.writeText(CONFIG.address);
     $("copyLabel").textContent = "Copied";
     setTimeout(() => { $("copyLabel").textContent = "Copy"; }, 1800);
-  } catch {
-    $("copyLabel").textContent = "Select it";
-  }
+  } catch { $("copyLabel").textContent = "Select it"; }
 });
 
-// ── Modpack line ───────────────────────────────────────────────────
+// ── Modpack lines ──────────────────────────────────────────────────
 $("modpack").innerHTML =
   `Running <strong>${CONFIG.modpack} ${CONFIG.packVersion}</strong> on ${CONFIG.loader}. ${CONFIG.blurb}`;
 $("packName").textContent = CONFIG.modpack;
@@ -295,106 +178,133 @@ $("addr2").textContent    = CONFIG.address;
 $("packLink").href        = CONFIG.packUrl;
 $("packLink").textContent = CONFIG.modpack;
 
-// ── Draw the slot row ──────────────────────────────────────────────
+// ── Screenshots ────────────────────────────────────────────────────
+for (const s of CONFIG.gallery) {
+  const fig = document.createElement("figure"), frame = document.createElement("div"), img = new Image(), cap = document.createElement("figcaption");
+  frame.className = "block"; img.loading = "lazy"; img.src = s.file; img.alt = ""; cap.textContent = s.caption;
+  frame.append(img); fig.append(frame, cap); $("shots").append(fig);
+}
+$("gallery").hidden = !CONFIG.gallery.length;
+
+// ── Status. Preview the lit page with /mc/?mc=up ───────────────────
 // Caps at 40 so a 200-slot server doesn't turn into wallpaper.
-function drawSlots(online, max){
+function drawSlots(online, max) {
   const total = Math.min(max || 0, 40);
-  const filled = Math.min(online, total);
-  const box = $("slots");
-  box.innerHTML = "";
-  for (let i = 0; i < total; i++){
+  $("slots").replaceChildren(...Array.from({ length: total }, (_, i) => {
     const s = document.createElement("div");
-    s.className = "slot" + (i < filled ? " filled" : "");
-    box.appendChild(s);
-  }
-  box.setAttribute("aria-label", `${online} of ${max} slots in use`);
+    s.className = "slot" + (i < online ? " filled" : "");
+    return s;
+  }));
+  $("slots").hidden = !total;
+  $("slots").setAttribute("aria-label", `${online} of ${max} slots in use`);
 }
-
-// ── Fetch status ───────────────────────────────────────────────────
-async function refresh(){
+function setDown(state, label, note) {
+  root.dataset.state = state;
+  $("stateText").textContent = label;
+  $("count").textContent = "";
+  drawSlots(0, 0);
+  $("roster").textContent = note;
+}
+async function refresh() {
   try {
-    const res = await fetch(`https://api.mcstatus.io/v2/status/java/${CONFIG.address}`);
-    const data = await res.json();
-
-    if (!data.online) return setDown();
-
-    $("state").dataset.state = "up";
-    $("stateText").textContent = "Online";
-
-    const on  = data.players?.online ?? 0;
-    const max = data.players?.max ?? 0;
-    $("count").textContent = `${on} / ${max}`;
-    drawSlots(on, max);
-
-    const names = (data.players?.list || []).map(p => p.name_clean).filter(Boolean);
-    $("roster").innerHTML = names.length
-      ? "Online now: " + names.map(n => `<span>${n}</span>`).join(", ")
-      : (on > 0 ? "" : "Nobody on right now. Good time to claim a spot.");
-
-    $("version").textContent = data.version?.name_clean || "Unknown";
-    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
-
-  } catch {
-    setDown("Couldn't reach the status service. The server may still be up.");
-  }
-}
-
-function setDown(note){
-  $("state").dataset.state = "down";
-  $("stateText").textContent = "Offline";
-  $("count").textContent = "0 / 0";
-  $("slots").innerHTML = "";
-  $("roster").textContent = note || "Server is offline. Check back later.";
+    let data;
+    if (new URLSearchParams(location.search).get("mc") === "up") {
+      data = { online: true, players: { online: 3, max: 20, list: [{ name_clean: "Preview_1" }, { name_clean: "Preview_2" }, { name_clean: "Preview_3" }] } };
+    } else {
+      const res = await fetch(`https://api.mcstatus.io/v2/status/java/${CONFIG.address}`);
+      if (!res.ok) throw new Error(res.status);
+      data = await res.json();
+    }
+    if (!data.online) setDown("down", "Offline", "The server is offline. Check back later.");
+    else {
+      root.dataset.state = "up";
+      $("stateText").textContent = "Online";
+      const on = data.players?.online ?? 0, max = data.players?.max ?? 0;
+      $("count").textContent = `${on} / ${max}`;
+      drawSlots(on, max);
+      const names = (data.players?.list || []).map(p => p.name_clean).filter(Boolean);
+      $("roster").replaceChildren();
+      if (names.length) names.forEach((n, i) => { const b = document.createElement("b"); b.textContent = n; $("roster").append(i ? ", " : "Online now: ", b); });
+      else if (!on) $("roster").textContent = "Nobody on right now. Good time to claim a spot.";
+      $("version").textContent = data.version?.name_clean || "";
+      $("reported").hidden = !data.version?.name_clean;
+    }
+  } catch { setDown("unknown", "Status unavailable", "Couldn't reach the status service. The server may still be up."); }
   $("updated").textContent = "Checked " + new Date().toLocaleTimeString();
+  paint();
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   Gallery
-   ══════════════════════════════════════════════════════════════════ */
-(function(){
-  const shots = CONFIG.gallery || [];
-  if (!shots.length) return;              // no images configured, stay hidden
+/* ── Stone and sculk, a pixel at a time ───────────────────────────── */
+const hash = (x, y, s = 0) => { const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
+const smooth = (x, y, s) => {
+  const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g);
+  return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b;
+};
+const TONES = ["#07050d", "#0b0814", "#100c1b", "#161024", "#1e1730"];
+function stoneAt(x, y) {                   // 16-pixel blocks, repeating every 64
+  x = ((x % 64) + 64) % 64; y = ((y % 64) + 64) % 64;
+  const bx = x % 16, by = y % 16;
+  let v = .22 + hash(x >> 1, y, 2) * .28 + hash(x >> 4, y >> 4, 8) * .22;
+  if (!bx || !by) v += .14;
+  if (bx === 15 || by === 15) v = 0;
+  return TONES[Math.max(0, Math.min(4, Math.floor(v * 5)))];
+}
+{
+  const tile = document.createElement("canvas"); tile.width = tile.height = 64;
+  const c = tile.getContext("2d");
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { c.fillStyle = stoneAt(x, y); c.fillRect(x, y, 1, 1); }
+  $("under").style.backgroundImage = `url(${tile.toDataURL()})`;
+}
 
-  $("gallery").hidden = false;
-
-  const img = $("shot");
-  let i = 0;
-
-  function show(n){
-    // Wrap in both directions, so the ends never dead-end.
-    i = (n + shots.length) % shots.length;
-    const s = shots[i];
-
-    img.classList.add("swapping");
-    img.src = s.file;
-    img.alt = s.caption || "";
-    img.onload = () => img.classList.remove("swapping");
-
-    $("caption").textContent = s.caption || "";
-    $("counter").textContent = `${i + 1} / ${shots.length}`;
-
-    preload(i + 1);
-    preload(i - 1);
+// The ground line: blocks along the bottom of the picture with sculk creeping through them.
+const canvas = $("sculk"), ctx = canvas.getContext("2d"), ground = document.createElement("canvas");
+let W = 0, H = 0, lights = [], souls = [], clock = 0;
+function build() {
+  W = Math.ceil(canvas.clientWidth / 4); H = Math.ceil(canvas.clientHeight / 4);
+  if (!W || !H) return;
+  canvas.width = ground.width = W; canvas.height = ground.height = H;
+  const g = ground.getContext("2d");
+  lights = [];
+  for (let x = 0; x < W; x++) {
+    const column = x >> 3;
+    const top = H - 8 - 8 * Math.floor(smooth(column / 5, 0, 4) * 3.2);
+    for (let y = top; y < H; y++) {
+      const depth = y - top, vein = Math.abs(smooth(x / 7, y / 6, 5) - .5);
+      const sculk = depth < 2 || vein < .13 - depth * .003;
+      g.fillStyle = sculk ? (hash(x, y, 7) > .5 ? "#0a2630" : "#0c3540") : stoneAt(x, y - H);
+      g.fillRect(x, y, 1, 1);
+      if (sculk && hash(x, y, 9) > .88) lights.push([x, y, hash(x, y, 3) * 6.3]);
+    }
   }
-
-  // Fetch neighbours quietly so left/right feels instant.
-  function preload(n){
-    const s = shots[(n + shots.length) % shots.length];
-    if (s) new Image().src = s.file;
+  souls = Array.from({ length: Math.round(W / 9) }, (_, i) => [hash(i, 1) * W, hash(i, 2) * H, .5 + hash(i, 3)]);
+  paint();
+}
+function paint() {
+  if (!W) return;
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(ground, 0, 0);
+  if (root.dataset.state !== "up") return;
+  for (const [x, y, phase] of lights) {
+    const a = .5 + .5 * Math.sin(clock * 1.8 + phase + x * .05);
+    ctx.fillStyle = `rgba(47,224,224,${.25 + a * .75})`;
+    ctx.fillRect(x, y, 1, 1);
   }
-
-  $("prev").addEventListener("click", () => show(i - 1));
-  $("next").addEventListener("click", () => show(i + 1));
-
-  document.addEventListener("keydown", e => {
-    // Don't hijack arrows while someone is tabbed into a link or button.
-    if (e.target.matches("input, textarea")) return;
-    if (e.key === "ArrowLeft")  { show(i - 1); e.preventDefault(); }
-    if (e.key === "ArrowRight") { show(i + 1); e.preventDefault(); }
-  });
-
-  show(0);
-})();
+  for (const [x, y, speed] of souls) {
+    const up = (((y - clock * speed * 7) % H) + H) % H;
+    ctx.fillStyle = `rgba(120,240,240,${.75 * Math.sin(up / H * Math.PI)})`;
+    ctx.fillRect(Math.round(x + Math.sin(clock * speed + y) * 3), Math.round(up), 1, speed > 1 ? 2 : 1);
+  }
+}
+new ResizeObserver(build).observe(canvas);
+let last = 0;
+requestAnimationFrame(function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 66) return;             // 15 a second suits pixels this size
+  const dt = Math.min((now - last) / 1000, .1); last = now;
+  if (!motion.on || root.dataset.state !== "up" || scrollY > innerHeight) return;
+  clock += dt;
+  paint();
+});
 
 refresh();
 setInterval(refresh, 60000);   // re-check every minute
