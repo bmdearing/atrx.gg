@@ -83,6 +83,104 @@
   <main>
     <h1>Patch notes</h1>
 
+    <article id="v0.21.0">
+      <h2><a href="#v0.21.0">v0.21.0</a></h2>
+      <time datetime="2027-01-02">January 2, 2027</time>
+      <p>The open world fills up: weather and moving storms, 49 new towns, travellers on the roads, and ore, herbs and trees to gather. Every weapon type can now be crafted, melee hits what your weapon touches, and enemies find you by sight and sound.</p>
+
+      <div class="warn">
+        <p><strong>Saves from v0.20.0 work in this version.</strong> Your weapons are converted the first time you load, so their damage numbers will change. Melee weapons you already own lose their built-in trait.</p>
+        <p>To be safe, copy your save folder first. On Windows it's <code>%APPDATA%\Godot\app_userdata\Project Aether</code>.</p>
+      </div>
+
+      <h3>New</h3>
+
+      <h4>The open world</h4>
+      <ul>
+        <li><strong>Weather:</strong> rain, storms, snow, blizzards, sandstorms and ashfall. Storms drift with the wind, and you can see them coming. Weather never harms you.</li>
+        <li><strong>Towns:</strong> 49 new villages, towns, cities and capitals across the main continent, each with an inn, shops and a forge. They include the settlements of Nagaryn, the elf nation.</li>
+        <li><strong>Gathering:</strong> mine ore, pick herbs, fell trees and skin beasts. Look at one and press Interact.</li>
+        <li><strong>Life on the roads:</strong> travellers walk between towns, and merchant caravans stop to trade. Near the big cities you may find the watch fighting bandits over a robbed wagon.</li>
+        <li><strong>Life in the wilds:</strong> wolves hunt deer, foxes chase hares, and packs fight each other. Smoke, crows and distant fighting show where to look.</li>
+        <li><strong>Notice board:</strong> take paid jobs in Trevinstir. Clear a camp, recover a parcel or go hunting.</li>
+        <li><strong>New places:</strong> about 500 ruined buildings, glacier crevasses with chests at the bottom, and a plateau of sheer mesas. Some ruins hold supplies and records that teach a recipe.</li>
+        <li><strong>Portal home:</strong> press T in the open world to open a portal to the Memory Nexus. It stays open so you can come back.</li>
+      </ul>
+
+      <h4>Crafting</h4>
+      <ul>
+        <li><strong>Every weapon type can be crafted</strong>, most melee types with a choice of two movesets.</li>
+        <li><strong>Construction recipes:</strong> Balanced, Reinforced, Inlaid, Spellbound and Masterwork each change how much material goes in and what it does. They work on any item they suit.</li>
+        <li><strong>The Laboratory</strong> brews draughts, weapon oils and elixirs.</li>
+        <li><strong>The Smelter</strong> refines metals up to three times, each step adding 25% damage, and now folds Damascus.</li>
+        <li><strong>The Refinery</strong> makes Coal Coke and Fluxed Coal.</li>
+        <li><strong>Wildstone:</strong> a rare find while mining. It rolls each of an item's numbers from 70% to 130%.</li>
+      </ul>
+
+      <h4>Combat</h4>
+      <ul>
+        <li><strong>Fan of Knives:</strong> a new spell that throws seven knives, 25% stronger with a Dagger or Throwing Knives equipped.</li>
+        <li><strong>Molotovs:</strong> break on impact and burn the ground.</li>
+        <li><strong>Blackwater:</strong> a grenade recipe that only Unchartered Bandits drop. Gun crits drop a grenade or Molotov at the enemy's feet.</li>
+        <li><strong>New enemies:</strong> Tigers, Yetis, Scorpions, Giant Bears, the Orc War Boss, the Forgeknight and packs of Gibbering Mouths.</li>
+      </ul>
+
+      <h4>Characters and look</h4>
+      <ul>
+        <li><strong>Choose your body</strong>, male or female, and one of three remade outfits. Looking down now shows your chest.</li>
+        <li><strong>New models</strong> for the guns, melee weapons, shields, bows and casting gear, and for the lantern, several armour sets and many enemies.</li>
+        <li><strong>New icons</strong> for spells, skill web twists and items.</li>
+        <li><strong>New sound</strong> for combat, rain and thunder, and a new title screen.</li>
+      </ul>
+
+      <h4>Menus and options</h4>
+      <ul>
+        <li><strong>Abilities</strong> is one page, and shows what a point does before you spend it.</li>
+        <li><strong>The Wiki</strong> is searchable, has a bestiary, and opens instantly.</li>
+        <li><strong>The World Map</strong> is drawn as a survey map, with a list of what to show.</li>
+        <li><strong>Settings:</strong> an FPS counter, where the loot card sits and how much it shows, and the folder your saves go in.</li>
+        <li><strong>A pick-up feed</strong> on the HUD lists what you collect.</li>
+      </ul>
+
+      <h3>Changed</h3>
+      <ul>
+        <li><strong>Melee reach</strong> is shorter, and a swing hits what the weapon passes over instead of a wide arc.</li>
+        <li><strong>Melee damage</strong> comes from the weapon's main metal and its type, not its item level. Each metal adds its own trait. Damage to monsters and monster Life are both halved, so fights last about as long.</li>
+        <li><strong>Crafted weapons</strong> have no built-in trait unless their recipe adds one.</li>
+        <li><strong>Enemies</strong> notice you by sight and sound instead of distance, and roaming packs no longer hunt you from afar.</li>
+        <li><strong>Grenades</strong> go in the offhand and are thrown with G. You carry two, and each comes back after 4 seconds.</li>
+        <li><strong>Dashing</strong> cancels any melee attack, weapon skill or gun bash before it lands.</li>
+        <li><strong>The second spell page</strong> now comes only from the Grimoire. The Wand, Athame, Tome and Fetish have new stances instead.</li>
+        <li><strong>The Loaded Shotgun</strong> holds two shells, hits harder and reloads faster.</li>
+        <li><strong>Claymore</strong> is its own weapon type again. Crushing, Sundering and Headsman's Claymores become Claymores.</li>
+        <li><strong>The lantern</strong> is much stronger and works on every map. Press N.</li>
+        <li><strong>Item cards</strong> are shorter. Hold ~ to compare.</li>
+        <li><strong>Loot beams</strong> are quieter, with an effect for each rarity.</li>
+        <li><strong>Monster salvage</strong> drops less often, and bosses no longer always drop it.</li>
+        <li><strong>Ring and amulet recipes</strong> drop later, from item level 18 and 22.</li>
+        <li><strong>Caster weapons:</strong> their own Spell Damage now multiplies the whole spell. This is a trial.</li>
+        <li><strong>Out of the game for now:</strong> every Pinnacle boss except Aurelia, the Synod, and twelve older enemies. The Threshold Knight is removed.</li>
+      </ul>
+
+      <h3>Fixed</h3>
+      <ul>
+        <li><strong>Loading:</strong> the open world, maps and the Memory Nexus load faster, and Trevinstir runs much better.</li>
+        <li><strong>A freeze</strong> a few seconds after arriving in the open world.</li>
+        <li><strong>Parries</strong> now match the moment you see the blow land.</li>
+        <li><strong>Enemies</strong> no longer get stuck on ledges and low props.</li>
+        <li><strong>Armour penetration</strong> now works. It did nothing for the player before.</li>
+        <li><strong>Stutter:</strong> far less the first time you swap weapons, or when enemies appear mid-fight.</li>
+        <li><strong>Affliction</strong> no longer comes and goes on the Comet, Tornado and Caltrops webs.</li>
+      </ul>
+
+      <h3>Known issues</h3>
+      <ul>
+        <li>Trevinstir is still the heaviest place in the game. If it runs slowly, try a lower preset in the Graphics tab.</li>
+        <li>The ports of the new towns have no docks yet.</li>
+        <li>Many models, sounds and numbers are still placeholders.</li>
+      </ul>
+    </article>
+
     <article id="v0.20.0">
       <h2><a href="#v0.20.0">v0.20.0</a></h2>
       <time datetime="2026-12-24">December 24, 2026</time>
